@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Approval & Account Management</title>
+    <style>
+        :root { --bg:#eef0f3; --card:#fff; --ink:#1c2430; --muted:#5b6573; --line:#c9ced6; --accent:#1a4fa3;
+            --ok:#14532d; --okbg:#dcfce7; --warn:#7c2d12; --warnbg:#ffedd5; --bad:#7f1d1d; --badbg:#fee2e2;
+            --unv:#334155; --unvbg:#e2e8f0; }
+        * { box-sizing: border-box; }
+        body { margin:0; padding:24px 12px; background:var(--bg); color:var(--ink);
+            font:16px/1.45 "Segoe UI", system-ui, Arial, sans-serif; }
+        main { max-width:860px; margin:0 auto; background:var(--card); border:1px solid var(--line);
+            border-radius:10px; padding:24px; }
+        header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+        h1 { margin:0; font-size:1.35rem; }
+        a.nav { font-size:0.9rem; color:var(--accent); text-decoration:none; font-weight:600; }
+        .note { min-height:42px; margin:12px 0 16px; padding:10px 12px; border:1px solid var(--line); border-radius:6px; }
+        .note.ok  { background:var(--okbg);  color:var(--ok);  border-color:var(--ok); }
+        .note.err { background:var(--badbg); color:var(--bad); border-color:var(--bad); }
+        table { width:100%; border-collapse:collapse; margin-bottom:20px; }
+        th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
+        th { background:#f8fafc; font-weight:600; }
+        .badge { display:inline-block; padding:3px 12px; border-radius:999px; font-weight:600; font-size:0.9rem; }
+        .badge[data-status="Verified"]   { background:var(--okbg);   color:var(--ok); }
+        .badge[data-status="Suspended"]  { background:var(--warnbg); color:var(--warn); }
+        .badge[data-status="Closed"]     { background:var(--badbg);  color:var(--bad); }
+        .badge[data-status="Unverified"] { background:var(--unvbg);  color:var(--unv); }
+        .btn-group { display:flex; flex-wrap:wrap; gap:6px; }
+        button { padding:6px 10px; border:1px solid var(--accent); border-radius:6px; background:var(--accent);
+            color:#fff; font:inherit; font-size:0.88rem; font-weight:600; cursor:pointer; }
+        button:disabled { background:#e3e6ea; border-color:var(--line); color:#7a8493; cursor:not-allowed; }
+        button.warn { background:#b45309; border-color:#b45309; }
+        button.danger { background:#991b1b; border-color:#991b1b; }
+        .audit { border-top:1px solid var(--line); padding-top:16px; }
+        .audit h2 { margin:0 0 8px; font-size:1.05rem; }
+        #auditLog { margin:0; padding-left:20px; color:var(--muted); max-height:180px; overflow-y:auto; }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>Admin Approval &amp; Account Management</h1>
+        <a class="nav" href="login.html">Logout</a>
+    </header>
+
+    <div id="notification" class="note" role="status" aria-live="polite"></div>
+
+    <table aria-label="Client Account Table">
+        <thead>
+        <tr>
+            <th>Account Number</th>
+            <th>Owner Name</th>
+            <th>Current Status</th>
+            <th>Lifecycle Actions</th>
+        </tr>
+        </thead>
+        <tbody id="accountsBody"></tbody>
+    </table>
+
+    <section class="audit" aria-label="Activity and Audit Log">
+        <h2>Activity / Audit Log</h2>
+        <ul id="auditLog">
+            <li>System initialized. Ready for admin actions.</li>
+        </ul>
+    </section>
+</main>
+
+<script>
+    const STORAGE_KEY = "bankAccountsState";
+
+    // State Transition Matrix (Section 3)
+    const TRANSITIONS = {
+        Unverified: { Verify: "Verified", Close: "Closed" },
+        Verified:   { Suspend: "Suspended", Close: "Closed" },
+        Suspended:  { Appeal: "Verified", Close: "Closed" },
+        Closed:     {}
+    };
+
+    function loadAccounts() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            try { return JSON.parse(raw); } catch (_) {}
+        }
+        const initial = [
+            { accountNumber: "ACC-1001", ownerName: "John Doe", balance: 1000, status: "Verified" },
+            { accountNumber: "ACC-1002", ownerName: "Sara Ali", balance: 2500, status: "Unverified" },
+            { accountNumber: "ACC-1003", ownerName: "Omar Hassan", balance: 500, status: "Suspended" }
+        ];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+        return initial;
+    }
+
+    function saveAccounts(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function notify(msg, ok) {
+        const n = document.getElementById("notification");
+        n.textContent = msg;
+        n.className = "note " + (ok ? "ok" : "err");
+    }
+
+    function appendAudit(entry) {
+        const ul = document.getElementById("auditLog");
+        const li = document.createElement("li");
+        const stamp = new Date().toLocaleTimeString();
+        li.textContent = "[" + stamp + "] " + entry;
+        ul.prepend(li);
+    }
+
+    function executeTransition(accountNumber, action) {
+        const list = loadAccounts();
+        const acc = list.find(a => a.accountNumber === accountNumber);
+        if (!acc) return;
+
+        const allowedActions = TRANSITIONS[acc.status] || {};
+        const nextStatus = allowedActions[action];
+
+        if (!nextStatus) {
+            const errMsg = "Illegal state transition: Cannot perform '" + action + "' on a " + acc.status + " account.";
+            notify(errMsg, false);
+            appendAudit("BLOCKED: " + errMsg + " (" + accountNumber + ")");
+            return;
+        }
+
+        const prevStatus = acc.status;
+        acc.status = nextStatus;
+        saveAccounts(list);
+
+        const okMsg = accountNumber + " transitioned from " + prevStatus + " to " + nextStatus + " (" + action + ").";
+        notify(okMsg, true);
+        appendAudit(okMsg);
+        renderTable();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById("accountsBody");
+        tbody.innerHTML = "";
+        const list = loadAccounts();
+
+        list.forEach(acc => {
+            const tr = document.createElement("tr");
+            const allowedActions = TRANSITIONS[acc.status] || {};
+
+            tr.innerHTML = `
+                <td><strong>${acc.accountNumber}</strong></td>
+                <td>${acc.ownerName}</td>
+                <td><span class="badge" data-status="${acc.status}">${acc.status}</span></td>
+                <td>
+                    <div class="btn-group">
+                        <button type="button" data-action="Verify" ${allowedActions.Verify ? "" : "disabled"}>Verify</button>
+                        <button type="button" class="warn" data-action="Suspend" ${allowedActions.Suspend ? "" : "disabled"}>Suspend</button>
+                        <button type="button" data-action="Appeal" ${allowedActions.Appeal ? "" : "disabled"}>Appeal</button>
+                        <button type="button" class="danger" data-action="Close" ${allowedActions.Close ? "" : "disabled"}>Close</button>
+                    </div>
+                </td>
+            `;
+
+            tr.querySelectorAll("button").forEach(btn => {
+                btn.addEventListener("click", () => executeTransition(acc.accountNumber, btn.dataset.action));
+            });
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    renderTable();
+</script>
+</body>
+</html>

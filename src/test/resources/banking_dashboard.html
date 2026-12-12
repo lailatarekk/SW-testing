@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Client Account</title>
+    <style>
+        :root { --bg:#eef0f3; --card:#fff; --ink:#1c2430; --muted:#5b6573; --line:#c9ced6; --accent:#1a4fa3;
+            --ok:#14532d; --okbg:#dcfce7; --warn:#7c2d12; --warnbg:#ffedd5; --bad:#7f1d1d; --badbg:#fee2e2;
+            --unv:#334155; --unvbg:#e2e8f0; }
+        * { box-sizing: border-box; }
+        body { margin:0; padding:24px 12px; background:var(--bg); color:var(--ink);
+            font:16px/1.45 "Segoe UI", system-ui, Arial, sans-serif; }
+        main { max-width:460px; margin:0 auto; background:var(--card); border:1px solid var(--line);
+            border-radius:10px; padding:22px; }
+        h1 { margin:0 0 18px; font-size:1.35rem; text-align:center; }
+        .row { display:grid; grid-template-columns:128px 1fr; gap:8px; align-items:center; margin-bottom:10px; }
+        label { font-weight:600; }
+        input, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; color:inherit; background:#fff; }
+        input[readonly] { background:#f5f6f8; }
+        .inline-err { grid-column:2; font-size:0.85rem; color:var(--bad); min-height:18px; margin-top:-4px; margin-bottom:6px; }
+        #statusLabel { display:inline-block; padding:3px 12px; border-radius:999px; font-weight:600; }
+        #statusLabel[data-status="Verified"]   { background:var(--okbg);  color:var(--ok); }
+        #statusLabel[data-status="Suspended"]  { background:var(--warnbg); color:var(--warn); }
+        #statusLabel[data-status="Closed"]     { background:var(--badbg); color:var(--bad); }
+        #statusLabel[data-status="Unverified"] { background:var(--unvbg); color:var(--unv); }
+        .note { min-height:44px; margin:14px 0; padding:10px 12px; border:1px solid var(--line); border-radius:6px; }
+        .note.ok  { background:var(--okbg);  color:var(--ok);  border-color:var(--ok); }
+        .note.err { background:var(--badbg); color:var(--bad); border-color:var(--bad); }
+        .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        button { padding:10px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:#fff;
+            font:inherit; font-weight:600; cursor:pointer; }
+        button:disabled { background:#e3e6ea; border-color:var(--line); color:#7a8493; cursor:not-allowed; }
+        button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+        #statement { margin-top:16px; }
+        #statement h2 { margin:0 0 6px; font-size:1.05rem; }
+        #statementList { margin:0; padding-left:20px; }
+        details { margin-top:22px; padding:10px 12px; border:1px dashed var(--muted); border-radius:6px; color:var(--muted); }
+        details .row { margin:10px 0 0; }
+        .harness-actions { display:flex; gap:8px; margin-top:10px; }
+        .harness-actions button { background:#fff; color:var(--accent); }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Client Account</h1>
+
+    <div class="row"><label for="clientName">Client Name</label>
+        <input id="clientName" type="text" value="John Doe"></div>
+    <div class="row"><label for="accountNumber">Account Number</label>
+        <input id="accountNumber" type="text" value="123456789"></div>
+    <div class="row"><label for="balance">Balance</label>
+        <input id="balance" type="text" value="$1,000.00"></div>
+    <div class="row"><span id="statusCaption" class="label" style="font-weight:600">Status</span>
+        <span><span id="statusLabel" data-status="Verified" role="status">Verified</span></span></div>
+    <div class="row"><label for="recipient">Recipient Account</label>
+        <input id="recipient" type="text" inputmode="numeric" autocomplete="off" placeholder="for transfers, 9 digits"></div>
+    <div id="recipientErr" class="inline-err" aria-live="polite"></div>
+    <div class="row"><label for="amount">Amount</label>
+        <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 100.00"></div>
+    <div id="amountErr" class="inline-err" aria-live="polite"></div>
+
+    <div id="notification" class="note" role="status" aria-live="polite"></div>
+
+    <div class="actions">
+        <button id="depositBtn" type="button">Deposit</button>
+        <button id="withdrawBtn" type="button">Withdraw</button>
+        <button id="transferBtn" type="button">Transfer</button>
+        <button id="statementBtn" type="button">View Statement</button>
+    </div>
+
+    <section id="statement" hidden>
+        <h2>Statement</h2>
+        <ul id="statementList"></ul>
+    </section>
+
+    <details id="harness" open>
+        <summary>Test harness (not part of the product)</summary>
+        <div class="row"><label for="statusSelect">Set status</label>
+            <select id="statusSelect">
+                <option>Unverified</option><option>Verified</option><option>Suspended</option><option>Closed</option>
+            </select></div>
+        <div class="harness-actions">
+            <button id="applyStatusBtn" type="button">Apply status</button>
+            <button id="resetBtn" type="button">Reset account</button>
+        </div>
+    </details>
+</main>
+
+<script>
+    const account = { balance: 1000, status: "Verified" };
+    const log = [];
+
+    function money(v) {
+        if (!isFinite(v)) return "$" + String(v);
+        return "$" + Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    function deposit(a) {
+        if (account.status === "Closed" || account.status === "Unverified" || a <= 0) return false;
+        account.balance += a; return true;
+    }
+    function withdraw(a) {
+        if (account.status === "Closed" || account.status === "Suspended" || account.status === "Unverified") return false;
+        if (a <= 0 || a > account.balance) return false;
+        account.balance -= a; return true;
+    }
+    function transfer(a, to) {
+        if (account.status === "Closed" || account.status === "Suspended" || account.status === "Unverified") {
+            return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
+        }
+        if (to === "") return "Please enter a recipient account number.";
+        if (!/^\d{9}$/.test(to)) return "Recipient account number must be 9 digits.";
+        if (to === "123456789") return "Cannot transfer to the same account.";
+        if (a <= 0 || a > account.balance || a > 1000) {
+            return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
+        }
+        if (!withdraw(a)) {
+            return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
+        }
+        return "Transfer successful.";
+    }
+    function process(type, amount, recipient) {
+        if (type == null || amount <= 0) return "Invalid transaction type or amount.";
+        switch (type.toLowerCase()) {
+            case "deposit":
+                if (deposit(amount)) return "Deposit successful.";
+                return "Deposit failed. Check account status.";
+            case "withdraw":
+                if (withdraw(amount)) return "Withdrawal successful.";
+                return "Withdrawal failed. Check account balance.";
+            case "transfer": return transfer(amount, recipient);
+            default: return "Unknown transaction type.";
+        }
+    }
+    const JAVA_TRIM = /^[\u0000-\u0020]+|[\u0000-\u0020]+$/g;
+    function handleTransaction(type, text, recipient) {
+        const t = text == null ? "" : text.replace(JAVA_TRIM, "");
+        if (t === "") return "Please enter an amount.";
+        if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) return "Amount must be a valid number.";
+        if (/\.\d{3,}$/.test(t)) return "Amount can have at most 2 decimal place.";
+
+        const amount = Number(t);
+        if (amount < 1) return "Amount must be at least 1 pound.";
+
+        const lowerType = type == null ? "" : type.toLowerCase();
+        if ((lowerType === "deposit" || lowerType === "withdraw") && (!recipient || recipient.trim() === "")) {
+            return "Please enter an account number.";
+        }
+
+        const msg = process(type, amount, recipient);
+        record(type, amount, recipient, /successful\.$/.test(msg));
+        return msg;
+    }
+    function record(type, amount, to, ok) {
+        const label = { deposit: "Deposit", withdraw: "Withdrawal", transfer: "Transfer" }[type];
+        log.push(label + (type === "transfer" && to ? " to " + to : "") + ": " + money(amount) + " - " + (ok ? "Successful" : "Failed"));
+    }
+
+    const $ = id => document.getElementById(id);
+    const allowed = {
+        Verified:   ["depositBtn", "withdrawBtn", "transferBtn", "statementBtn"],
+        Suspended:  ["depositBtn", "statementBtn"],
+        Closed:     ["statementBtn"],
+        Unverified: ["statementBtn"]
+    };
+    function render() {
+        $("balance").value = money(account.balance);
+        $("statusLabel").textContent = account.status;
+        $("statusLabel").dataset.status = account.status;
+        $("statusSelect").value = account.status;
+        ["depositBtn", "withdrawBtn", "transferBtn", "statementBtn"].forEach(id =>
+            $(id).disabled = !allowed[account.status].includes(id));
+    }
+    function notify(msg) {
+        const n = $("notification");
+        n.textContent = msg;
+        n.className = "note " + (/successful\.$/.test(msg) ? "ok" : "err");
+    }
+    function setInlineErrors(type, amountText, recipientText, msg) {
+        const trimmedAmt = (amountText ?? "").trim();
+        let amtErr = "";
+        if (trimmedAmt === "" || !/^[+-]?(\d+\.?\d*|\.\d+)$/.test(trimmedAmt) || Number(trimmedAmt) <= 0) {
+            amtErr = msg;
+        }
+        $("amountErr").textContent = amtErr;
+        $("recipientErr").textContent = (type === "transfer" && recipientText === "") ? "Please enter a recipient account number." : "";
+    }
+    [["depositBtn", "deposit"], ["withdrawBtn", "withdraw"], ["transferBtn", "transfer"]].forEach(([id, type]) =>
+        $(id).addEventListener("click", () => {
+            const amtVal = $("amount").value;
+            const recVal = $("recipient").value.trim();
+            const msg = handleTransaction(type, amtVal, recVal);
+            setInlineErrors(type, amtVal, recVal, msg);
+            notify(msg);
+            render();
+        }));
+
+    $("statementBtn").addEventListener("click", () => {
+        const ul = $("statementList"); ul.innerHTML = "";
+        (log.length ? log : ["No transactions yet."]).forEach(text => {
+            const li = document.createElement("li"); li.textContent = text; ul.appendChild(li);
+        });
+        $("statement").hidden = false;
+    });
+    $("applyStatusBtn").addEventListener("click", () => {
+        account.status = $("statusSelect").value;
+        $("amountErr").textContent = "";
+        $("recipientErr").textContent = "";
+        render();
+    });
+    $("resetBtn").addEventListener("click", () => {
+        account.balance = 1000; account.status = "Verified"; log.length = 0;
+        $("amount").value = ""; $("recipient").value = "";
+        $("amountErr").textContent = ""; $("recipientErr").textContent = "";
+        $("notification").textContent = ""; $("notification").className = "note";
+        $("statement").hidden = true; render();
+    });
+    render();
+</script>
+</body>
+</html>

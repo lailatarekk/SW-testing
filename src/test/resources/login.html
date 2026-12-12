@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Banking System - Login</title>
+    <style>
+        :root { --bg:#eef0f3; --card:#fff; --ink:#1c2430; --muted:#5b6573; --line:#c9ced6; --accent:#1a4fa3;
+            --ok:#14532d; --okbg:#dcfce7; --bad:#7f1d1d; --badbg:#fee2e2; }
+        * { box-sizing: border-box; }
+        body { margin:0; padding:32px 12px; background:var(--bg); color:var(--ink);
+            font:16px/1.45 "Segoe UI", system-ui, Arial, sans-serif; }
+        main { max-width:420px; margin:0 auto; background:var(--card); border:1px solid var(--line);
+            border-radius:10px; padding:24px; }
+        h1 { margin:0 0 18px; font-size:1.35rem; text-align:center; }
+        .field { margin-bottom:14px; }
+        label.block { display:block; font-weight:600; margin-bottom:5px; }
+        input[type="text"], input[type="password"] {
+            width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font:inherit;
+        }
+        .roles { display:flex; gap:18px; align-items:center; padding:6px 0; }
+        .roles label { font-weight:500; display:flex; align-items:center; gap:6px; cursor:pointer; }
+        .field-err { font-size:0.85rem; color:var(--bad); min-height:18px; margin-top:3px; }
+        .note { min-height:42px; margin:14px 0; padding:10px 12px; border:1px solid var(--line); border-radius:6px; }
+        .note.ok  { background:var(--okbg);  color:var(--ok);  border-color:var(--ok); }
+        .note.err { background:var(--badbg); color:var(--bad); border-color:var(--bad); }
+        button { width:100%; padding:10px; border:1px solid var(--accent); border-radius:6px;
+            background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+        button:focus-visible, input:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Banking Portal Login</h1>
+
+    <form id="loginForm" novalidate>
+        <div class="field">
+            <label class="block" for="clientId">Username / Client ID</label>
+            <input id="clientId" name="clientId" type="text" placeholder="e.g. ACC-1001" maxlength="12" autocomplete="off">
+            <div id="clientIdErr" class="field-err" aria-live="polite"></div>
+        </div>
+
+        <div class="field">
+            <label class="block" for="password">Password / PIN</label>
+            <input id="password" name="password" type="password" placeholder="4-8 alphanumeric characters">
+            <div id="passwordErr" class="field-err" aria-live="polite"></div>
+        </div>
+
+        <div class="field">
+            <span class="block" style="display:block;font-weight:600;margin-bottom:5px;">Role Selection</span>
+            <div class="roles" role="radiogroup" aria-label="Role Selection">
+                <label><input type="radio" name="role" value="Client"> Client</label>
+                <label><input type="radio" name="role" value="Administrator"> Administrator</label>
+            </div>
+            <div id="roleErr" class="field-err" aria-live="polite"></div>
+        </div>
+
+        <div id="notification" class="note" role="status" aria-live="polite"></div>
+
+        <button id="loginBtn" type="submit">Login</button>
+    </form>
+</main>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    function validateLogin(clientId, password, role) {
+        const errors = { clientId: "", password: "", role: "" };
+
+        // Client ID Rules: 'ACC-' + 4 digits, total length 8
+        if (!clientId || clientId.trim() === "") {
+            errors.clientId = "Client ID cannot be blank.";
+        } else if (!/^ACC-\d{4}$/.test(clientId.trim())) {
+            errors.clientId = "Invalid format. Expected format: ACC-XXXX.";
+        }
+
+        // Password / PIN Rules: Min 4, Max 8, alphanumeric only
+        const pwd = password || "";
+        if (pwd.length < 4) {
+            errors.password = "Password must be at least 4 characters long.";
+        } else if (pwd.length > 8) {
+            errors.password = "Password cannot exceed 8 characters.";
+        } else if (!/^[a-zA-Z0-9]+$/.test(pwd)) {
+            errors.password = "Password must contain alphanumeric characters only.";
+        }
+
+        // Role Selection Rules: Client or Administrator
+        if (role !== "Client" && role !== "Administrator") {
+            errors.role = "Please select a user role.";
+        }
+
+        return errors;
+    }
+
+    $("loginForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const clientId = $("clientId").value;
+        const password = $("password").value;
+        const selected = document.querySelector('input[name="role"]:checked');
+        const role = selected ? selected.value : "";
+
+        const errors = validateLogin(clientId, password, role);
+        $("clientIdErr").textContent = errors.clientId;
+        $("passwordErr").textContent = errors.password;
+        $("roleErr").textContent = errors.role;
+
+        const firstError = errors.clientId || errors.password || errors.role;
+        const note = $("notification");
+
+        if (firstError) {
+            note.textContent = firstError;
+            note.className = "note err";
+            return;
+        }
+
+        // Persist session info for dashboard/admin pages and route by role
+        sessionStorage.setItem("bankUserId", clientId.trim());
+        sessionStorage.setItem("bankUserRole", role);
+
+        note.textContent = "Login successful. Redirecting to " + role + " Dashboard...";
+        note.className = "note ok";
+
+        const target = role === "Administrator" ? "admin.html" : "banking_dashboard.html";
+        setTimeout(() => { window.location.href = target; }, 300);
+    });
+</script>
+</body>
+</html>

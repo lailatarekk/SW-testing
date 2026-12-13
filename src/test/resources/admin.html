@@ -66,9 +66,9 @@
         </ul>
     </section>
 </main>
-
+<script src="bank-data.js"></script>
 <script>
-    const STORAGE_KEY = "bankAccountsState";
+
 
     // State Transition Matrix (Section 3)
     const TRANSITIONS = {
@@ -78,23 +78,9 @@
         Closed:     {}
     };
 
-    function loadAccounts() {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-            try { return JSON.parse(raw); } catch (_) {}
-        }
-        const initial = [
-            { accountNumber: "ACC-1001", ownerName: "John Doe", balance: 1000, status: "Verified" },
-            { accountNumber: "ACC-1002", ownerName: "Sara Ali", balance: 2500, status: "Unverified" },
-            { accountNumber: "ACC-1003", ownerName: "Omar Hassan", balance: 500, status: "Suspended" }
-        ];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-        return initial;
-    }
 
-    function saveAccounts(list) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
+
+
 
     function notify(msg, ok) {
         const n = document.getElementById("notification");

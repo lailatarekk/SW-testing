@@ -87,9 +87,36 @@
     </details>
 </main>
 
+<script src="bank-data.js"></script>
 <script>
-    const account = { balance: 1000, status: "Verified" };
+
+    const account = {
+        balance: 1000,
+        status: "Verified",
+        transferDay: new Date().toISOString().slice(0, 10),
+        transferredToday: 0
+    };
+    const clientId = sessionStorage.getItem("bankUserId") || "ACC-1001";
     const log = [];
+
+    function syncFromStorage() {
+        const list = loadAccounts();
+        const a = list.find(x => x.accountNumber === clientId);
+        if (!a) return;
+        account.status = a.status;
+        account.balance = a.balance;
+        $("clientName").value = a.ownerName;
+
+    }
+
+    function persistAccountToStorage() {
+        const list = loadAccounts();
+        const a = list.find(x => x.accountNumber === clientId);
+        if (!a) return;
+        a.balance = account.balance;
+        a.status = account.status;
+        saveAccounts(list);
+    }
 
     function money(v) {
         if (!isFinite(v)) return "$" + String(v);
@@ -105,12 +132,29 @@
         account.balance -= a; return true;
     }
     function transfer(a, to) {
+        //transfer limit for day
+        const today = new Date().toISOString().slice(0, 10);
+        if (account.transferDay !== today) {
+            account.transferDay = today;
+            account.transferredToday = 0;
+        }
+        if (a <= 0 || a > account.balance || a > 1000 || account.transferredToday + a > 1000) {
+            return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
+        }
+        if (!withdraw(a)) {
+            return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
+        }
+        account.transferredToday += a;
+        return "Transfer successful.";
+        //
         if (account.status === "Closed" || account.status === "Suspended" || account.status === "Unverified") {
             return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
         }
         if (to === "") return "Please enter a recipient account number.";
         if (!/^\d{9}$/.test(to)) return "Recipient account number must be 9 digits.";
-        if (to === "123456789") return "Cannot transfer to the same account.";
+        const ownAcc = ($("accountNumber").value || "").trim();
+        if (to === ownAcc) return "Cannot transfer to the same account.";
+
         if (a <= 0 || a > account.balance || a > 1000) {
             return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
         }
@@ -147,9 +191,17 @@
             return "Please enter an account number.";
         }
 
+
+        //to connect
         const msg = process(type, amount, recipient);
-        record(type, amount, recipient, /successful\.$/.test(msg));
+        const ok = /successful\.$/.test(msg);
+        if (ok) {
+            persistAccountToStorage();
+        }
+        record(type, amount, recipient, ok);
         return msg;
+
+
     }
     function record(type, amount, to, ok) {
         const label = { deposit: "Deposit", withdraw: "Withdrawal", transfer: "Transfer" }[type];
@@ -187,8 +239,12 @@
     }
     [["depositBtn", "deposit"], ["withdrawBtn", "withdraw"], ["transferBtn", "transfer"]].forEach(([id, type]) =>
         $(id).addEventListener("click", () => {
+            syncFromStorage();
+
             const amtVal = $("amount").value;
-            const recVal = $("recipient").value.trim();
+            const recVal = type === "transfer"
+                ? $("recipient").value.trim()
+                : $("accountNumber").value.trim();
             const msg = handleTransaction(type, amtVal, recVal);
             setInlineErrors(type, amtVal, recVal, msg);
             notify(msg);
@@ -204,17 +260,38 @@
     });
     $("applyStatusBtn").addEventListener("click", () => {
         account.status = $("statusSelect").value;
+        persistAccountToStorage();
         $("amountErr").textContent = "";
         $("recipientErr").textContent = "";
         render();
     });
     $("resetBtn").addEventListener("click", () => {
-        account.balance = 1000; account.status = "Verified"; log.length = 0;
+        account.balance = 1000; account.status = "Verified"; account.transferDay = new Date().toISOString().slice(0, 10);
+        account.transferredToday = 0; log.length = 0;
+
+        const list = loadAccounts();
+        const a = list.find(x => x.accountNumber === clientId);
+        if (a) {
+            a.balance = account.balance;
+            a.status = account.status;
+            saveAccounts(list);
+        }
+
         $("amount").value = ""; $("recipient").value = "";
         $("amountErr").textContent = ""; $("recipientErr").textContent = "";
         $("notification").textContent = ""; $("notification").className = "note";
         $("statement").hidden = true; render();
     });
+    //connection
+    window.addEventListener("storage", e => {
+        if (e.key === STORAGE_KEY) {
+            syncFromStorage();
+            render();
+        }
+    });
+
+    syncFromStorage();
+
     render();
 </script>
 </body>

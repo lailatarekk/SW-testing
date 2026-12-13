@@ -38,6 +38,16 @@ public class ClientControllerIntegrationTest {
         gui.setAccountNumberField(OWN_ACCOUNT);
     }
 
+    //after change
+    /** A real chain around a different account, for tests that need another balance. */
+    private GuiDriver guiFor(Account customAccount) {
+        AccountService customService = new AccountService(customAccount);
+        GuiDriver driver = new GuiDriver(
+                new ClientController(new TransactionProcessor(customService), customService));
+        driver.setAccountNumberField(OWN_ACCOUNT);
+        return driver;
+    }
+
     // =====================================================================
     // STEP 3: DRIVER + REAL CLASSES (the whole chain)
     // =====================================================================
@@ -217,6 +227,13 @@ public class ClientControllerIntegrationTest {
         assertEquals("Withdrawal failed. Check account status or balance.", gui.clickWithdraw("100"));
         assertEquals(1000, account.getBalance());
     }
+    //after
+    @Test // IT-28   locks only withdrawals and transfers when Suspended
+    public void depositIntoSuspendedAccountIsAllowed() {
+        service.changeStatus("Suspended");
+        assertEquals("Deposit successful.", gui.clickDeposit("100"));
+        assertEquals(1100, account.getBalance(), DELTA);
+    }
 
     // ---------- D. Dashboard and multi-step flows ----------
 
@@ -244,6 +261,10 @@ public class ClientControllerIntegrationTest {
         assertEquals(1100, account.getBalance(), DELTA);
     }
 
+
+
+
+
     // ---------- E. Transfer ----------
 
     @Test // IT-32
@@ -270,6 +291,79 @@ public class ClientControllerIntegrationTest {
                 gui.clickTransfer(OTHER_ACCOUNT, "1001"));
         assertEquals(1000, account.getBalance(), DELTA);
     }
+    //new
+    @Test // IT-39
+    public void transferAtExactOneThousandLimitSucceeds() {
+        // Boundary: exactly $1,000.00 is allowed (only amounts above it are rejected).
+        assertEquals("Transfer successful.", gui.clickTransfer(OTHER_ACCOUNT, "1000"));
+        assertEquals(0, account.getBalance(), DELTA);
+    }
+    @Test // IT-40
+    public void transferAboveOneThousandLimitFailsWithSpecMessage() {
+        // The balance is large enough, so the limit is the only reason for the failure.
+        Account richAccount = new Account(5000.0, "Verified");
+        GuiDriver richGui = guiFor(richAccount);
+
+        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.", richGui.clickTransfer(OTHER_ACCOUNT, "1001"));
+        assertEquals(5000, richAccount.getBalance(), DELTA);
+    }
+
+    @Test // IT-41
+    public void transferMoreThanBalanceFails() {
+        // 600 is below the limit, so the balance (500) is the only reason for the failure.
+        Account poorAccount = new Account(500.0, "Verified");
+        GuiDriver poorGui = guiFor(poorAccount);
+
+        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.", poorGui.clickTransfer(OTHER_ACCOUNT, "600"));
+        assertEquals(500, poorAccount.getBalance(), DELTA);
+    }
+
+    @Test // IT-42
+    public void transferFromSuspendedAccountFails() {
+        service.changeStatus("Suspended");
+        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.", gui.clickTransfer(OTHER_ACCOUNT, "100"));
+        assertEquals(1000, account.getBalance(), DELTA);
+    }
+
+    @Test // IT-43
+    public void transferFromUnverifiedAccountFails() {
+        // The doc does not mention transfers for Unverified accounts. A transfer takes money out,
+        // so it is treated like a withdrawal, which is locked for Unverified.
+        service.changeStatus("Unverified");
+        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.", gui.clickTransfer(OTHER_ACCOUNT, "100"));
+        assertEquals(1000, account.getBalance(), DELTA);
+    }
+    //dailytarnsfer limit
+    @Test
+    public void dailyTransferLimitAllowsSixHundredAndFourHundredOnSameDay() {
+        Account richAccount = new Account(5000.0, "Verified");
+        GuiDriver richGui = guiFor(richAccount);
+
+        assertEquals("Transfer successful.", richGui.clickTransfer(OTHER_ACCOUNT, "600"));
+        assertEquals(4400.0, richAccount.getBalance(), DELTA);
+
+        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.",
+                richGui.clickTransfer(OTHER_ACCOUNT, "600"));
+        assertEquals(4400.0, richAccount.getBalance(), DELTA);
+
+        assertEquals("Transfer successful.", richGui.clickTransfer(OTHER_ACCOUNT, "400"));
+        assertEquals(4000.0, richAccount.getBalance(), DELTA);
+    }
+    @Test
+    public void dailyTransferLimitBlocksWhenCumulativeExceedsOneThousand() {
+        Account richAccount = new Account(5000.0, "Verified");
+        GuiDriver richGui = guiFor(richAccount);
+
+        assertEquals("Transfer successful.", richGui.clickTransfer(OTHER_ACCOUNT, "700"));
+        assertEquals(4300.0, richAccount.getBalance(), DELTA);
+
+        // 700 + 301 = 1001 > 1000 cap
+        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.",
+                richGui.clickTransfer(OTHER_ACCOUNT, "301"));
+        assertEquals(4300.0, richAccount.getBalance(), DELTA);
+    }
+
+
 
     // =====================================================================
     // STEP 1: DRIVER + CONTROLLER, with the PROCESSOR STUBBED
@@ -424,6 +518,7 @@ public class ClientControllerIntegrationTest {
         assertEquals(0, serviceStub.totalCalls());
     }
 
+
     @Test // IT-48
     public void validTransferCallsServiceWithdraw() {
         AccountServiceStub serviceStub = new AccountServiceStub();
@@ -434,6 +529,16 @@ public class ClientControllerIntegrationTest {
 
         assertEquals(1, serviceStub.withdrawCalls.size());
         assertEquals(100.0, serviceStub.withdrawCalls.get(0), DELTA);
+    }
+    //new
+    @Test // IT-57
+    public void transferAboveLimitNeverReachesService() {
+        AccountServiceStub serviceStub = new AccountServiceStub();
+        GuiDriver g = guiWithServiceStub(serviceStub);
+
+        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.", g.clickTransfer(OTHER_ACCOUNT, "1001"));
+
+        assertTrue(serviceStub.withdrawCalls.isEmpty());
     }
 
     // #####################################################################################
@@ -477,59 +582,70 @@ public class ClientControllerIntegrationTest {
     // after doc changes
     // ---------- F. Account Lifecycle & State Transitions (Unverified / Verified / Suspended / Closed) ----------
 
+//    @Test
+//    public void unverifiedAccountBlocksDepositAndWithdrawal() {
+//        Account unverifiedAccount = new Account(1000.0, "Unverified");
+//        AccountService unverifiedService = new AccountService(unverifiedAccount);
+//        GuiDriver unverifiedGui = new GuiDriver(
+//                new ClientController(new TransactionProcessor(unverifiedService), unverifiedService));
+//        unverifiedGui.setAccountNumberField(OWN_ACCOUNT);
+//
+//        assertEquals("Deposit failed. Check account status.", unverifiedGui.clickDeposit("100"));
+//        assertEquals("Withdrawal failed. Check account status or balance.", unverifiedGui.clickWithdraw("100"));
+//        assertEquals(1000.0, unverifiedAccount.getBalance(), DELTA);
+//    }
     @Test
     public void unverifiedAccountBlocksDepositAndWithdrawal() {
-        Account unverifiedAccount = new Account(1000.0, "Unverified");
-        AccountService unverifiedService = new AccountService(unverifiedAccount);
-        GuiDriver unverifiedGui = new GuiDriver(
-                new ClientController(new TransactionProcessor(unverifiedService), unverifiedService));
-        unverifiedGui.setAccountNumberField(OWN_ACCOUNT);
-
-        assertEquals("Deposit failed. Check account status.", unverifiedGui.clickDeposit("100"));
-        assertEquals("Withdrawal failed. Check account status or balance.", unverifiedGui.clickWithdraw("100"));
-        assertEquals(1000.0, unverifiedAccount.getBalance(), DELTA);
+         service.changeStatus("Unverified");
+         assertEquals("Deposit failed. Check account status.", gui.clickDeposit("100"));
+         assertEquals("Withdrawal failed. Check account status or balance.", gui.clickWithdraw("100"));
+         assertEquals(1000, account.getBalance(), DELTA);
     }
 
-    @Test
+    @Test // IT-34
     public void adminVerifyMovesUnverifiedToVerifiedAndUnlocksTransactions() {
-        Account lifecycleAccount = new Account(1000.0, "Unverified");
-        AccountService lifecycleService = new AccountService(lifecycleAccount);
-        GuiDriver lifecycleGui = new GuiDriver(
-                new ClientController(new TransactionProcessor(lifecycleService), lifecycleService));
-        lifecycleGui.setAccountNumberField(OWN_ACCOUNT);
+        service.changeStatus("Unverified");
+        assertEquals("Deposit failed. Check account status.", gui.clickDeposit("100"));   // still locked
 
-        lifecycleService.changeStatus("Verified");
-        assertEquals("Deposit successful.", lifecycleGui.clickDeposit("100"));
-        assertEquals(1100.0, lifecycleAccount.getBalance(), DELTA);
+        service.changeStatus("Verified");                                                // admin verifies
+        assertEquals("Deposit successful.", gui.clickDeposit("100"));
+        assertEquals(1100, account.getBalance(), DELTA);
     }
-
-    @Test
+    @Test // IT-35
     public void closedAccountIsTerminalAndBlocksAllTransactions() {
         service.changeStatus("Closed");
         assertEquals("Deposit failed. Check account status.", gui.clickDeposit("100"));
         assertEquals("Withdrawal failed. Check account status or balance.", gui.clickWithdraw("100"));
-        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.",
-                gui.clickTransfer(OTHER_ACCOUNT, "100"));
-        assertEquals(1000.0, account.getBalance(), DELTA);
-    }
+        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.", gui.clickTransfer(OTHER_ACCOUNT, "100"));
+        assertEquals(1000, account.getBalance(), DELTA); }
 
-// ---------- G. $1,000.00 Transfer Limit & High-Value Credit Score Integration ----------
 
-    @Test
-    public void transferAtExactOneThousandLimitSucceeds() {
-        assertEquals("Transfer successful.", gui.clickTransfer(OTHER_ACCOUNT, "1000"));
-        assertEquals(0.0, account.getBalance(), DELTA);
-    }
+//    @Test
+//    public void adminVerifyMovesUnverifiedToVerifiedAndUnlocksTransactions() {
+//        Account lifecycleAccount = new Account(1000.0, "Unverified");
+//        AccountService lifecycleService = new AccountService(lifecycleAccount);
+//        GuiDriver lifecycleGui = new GuiDriver(
+//                new ClientController(new TransactionProcessor(lifecycleService), lifecycleService));
+//        lifecycleGui.setAccountNumberField(OWN_ACCOUNT);
+//
+//        lifecycleService.changeStatus("Verified");
+//        assertEquals("Deposit successful.", lifecycleGui.clickDeposit("100"));
+//        assertEquals(1100.0, lifecycleAccount.getBalance(), DELTA);
+//    }
 
-    @Test
-    public void transferAboveOneThousandLimitFailsWithSpecMessage() {
-        account = new Account(5000.0, "Verified");
-        service = new AccountService(account);
-        gui = new GuiDriver(new ClientController(new TransactionProcessor(service), service));
-        gui.setAccountNumberField(OWN_ACCOUNT);
 
-        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.",
-                gui.clickTransfer(OTHER_ACCOUNT, "1001"));
-        assertEquals(5000.0, account.getBalance(), DELTA);
-    }
+
+//    @Test
+//    public void closedAccountIsTerminalAndBlocksAllTransactions() {
+//        service.changeStatus("Closed");
+//        assertEquals("Deposit failed. Check account status.", gui.clickDeposit("100"));
+//        assertEquals("Withdrawal failed. Check account status or balance.", gui.clickWithdraw("100"));
+//        assertEquals("Transfer limit exceeded. Maximum per transfer is 1000.",
+//                gui.clickTransfer(OTHER_ACCOUNT, "100"));
+//        assertEquals(1000.0, account.getBalance(), DELTA);
+//    }
+
 }
+
+
+

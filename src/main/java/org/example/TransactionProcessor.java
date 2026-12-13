@@ -1,8 +1,13 @@
 package org.example;
+//for daily transfer limit
+import java.time.LocalDate;
 
 public class TransactionProcessor {
     private static final String OWN_ACCOUNT_NUMBER = "123456789";
     private static final double MAX_TRANSFER_LIMIT = 1000.0;
+    //dailt TL
+    private double transferredToday = 0.0;
+    private LocalDate transferDay = LocalDate.now();
 
     private final AccountService accountService;
 
@@ -51,12 +56,21 @@ public class TransactionProcessor {
         if (OWN_ACCOUNT_NUMBER.equals(to)) {
             return "Cannot transfer to the same account.";
         }
-        if (amount > MAX_TRANSFER_LIMIT) {
+        //dail TL
+        LocalDate today = LocalDate.now();
+        if (!today.equals(transferDay)) {
+            transferDay = today;
+            transferredToday = 0.0;
+        }
+        if (amount > MAX_TRANSFER_LIMIT || transferredToday + amount > MAX_TRANSFER_LIMIT) {
             return "Transfer limit exceeded. Maximum per transfer is 1000.";
         }
         if (!accountService.withdraw(amount)) {
             return "Transfer limit exceeded. Maximum per transfer is 1000.";
         }
+        //dail tl
+        transferredToday += amount;
+        //
         return "Transfer successful.";
     }
 }

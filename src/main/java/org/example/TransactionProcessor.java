@@ -63,10 +63,10 @@ public class TransactionProcessor {
             transferredToday = 0.0;
         }
         if (amount > MAX_TRANSFER_LIMIT || transferredToday + amount > MAX_TRANSFER_LIMIT) {
-            return "Transfer limit exceeded. Maximum per transfer is 1000.";
+            return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
         }
         if (!accountService.withdraw(amount)) {
-            return "Transfer limit exceeded. Maximum per transfer is 1000.";
+            return "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
         }
         //dail tl
         transferredToday += amount;

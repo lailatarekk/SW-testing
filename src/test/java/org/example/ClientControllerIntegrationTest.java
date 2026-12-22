@@ -35,7 +35,7 @@ public class ClientControllerIntegrationTest {
      * in one place. The TA document names this message instead:
      * "Transfer failed: Check status, balance, or transfer limit ($1,000.00)"
      */
-    private static final String TRANSFER_FAILED = "Transfer limit exceeded. Maximum per transfer is 1000.";
+    private static final String TRANSFER_FAILED = "Transfer failed: Check status, balance, or transfer limit ($1,000.00)";
 
     // ---- step 3 fixture: the real chain, no stubs ----
     private Account account;

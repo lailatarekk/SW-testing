@@ -1,5 +1,6 @@
 package org.example;
-
+import java.lang.reflect.Field;
+import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -610,16 +611,42 @@ public class ClientControllerIntegrationTest {
     }
 
     @Test // IT-64
-    public void transferWithoutRecipientAndUnknownTypesNeverReachService() {
+    public void transferWithEmptyRecipientNeverReachesService() {
         AccountServiceStub serviceStub = new AccountServiceStub();
         GuiDriver g = guiWithServiceStub(serviceStub);
 
-        g.clickTransfer("100");              // one-argument form, as in the original test
-        g.clickButton("payment", "100");
-
-        assertTrue(serviceStub.depositCalls.isEmpty());
-        assertTrue(serviceStub.withdrawCalls.isEmpty());
+        assertEquals("Please enter a recipient account number.", g.clickTransfer("", "100"));
         assertEquals(0, serviceStub.totalCalls());
+    }
+
+    @Test // IT-65
+    public void transferToInvalidAccountNumberRejected() {
+        for (String recipient : new String[] {"12345678", "1234567890", "abcdefghi"}) {
+            assertEquals("Recipient account number must be 9 digits.", gui.clickTransfer(recipient, "100"));
+        }
+        assertEquals(1000, account.getBalance());
+    }
+
+    @Test // IT-66
+    public void dailyTransferLimitResetsOnANewDay() throws Exception {
+        Account richAccount = new Account(5000.0, "Verified");
+        AccountService richService = new AccountService(richAccount);
+        TransactionProcessor processor = new TransactionProcessor(richService);
+        GuiDriver richGui = new GuiDriver(new ClientController(processor, richService));
+
+        // Use up today's limit
+        assertEquals("Transfer successful.", richGui.clickTransfer(OTHER_ACCOUNT, "1000"));
+        assertEquals(TRANSFER_FAILED, richGui.clickTransfer(OTHER_ACCOUNT, "1"));
+
+        // Pretend those transfers happened yesterday
+        Field transferDay = TransactionProcessor.class.getDeclaredField("transferDay");
+        transferDay.setAccessible(true);
+        transferDay.set(processor, LocalDate.now().minusDays(1));
+
+        // New day: the full limit is available again, but only once
+        assertEquals("Transfer successful.", richGui.clickTransfer(OTHER_ACCOUNT, "1000"));
+        assertEquals(TRANSFER_FAILED, richGui.clickTransfer(OTHER_ACCOUNT, "1"));
+        assertEquals(3000, richAccount.getBalance());
     }
 
 

@@ -10,19 +10,19 @@ import bank.account.Account;
     private static final double HIGH_AMOUNT = 500; // up to this amount any valid score is enough
 
     public CreditDecision checkCredit(Account account, int score, double amount) {
+        // only verified accounts are allowed, whatever the score is
+<span class="fc bfc" id="L14" title="All 2 branches covered.">        if (!account.getStatus().equals(&quot;Verified&quot;)) {</span>
+<span class="fc" id="L15">            return new CreditDecision(false, &quot;Transaction denied: Account is not Verified.&quot;);</span>
+        }
+
         // the score must be in the valid range
-<span class="fc bfc" id="L14" title="All 4 branches covered.">        if (score &lt; MIN_SCORE || score &gt; MAX_SCORE) {</span>
-<span class="fc" id="L15">            throw new IllegalArgumentException(&quot;Invalid credit score. Score must be between 300 and 850.&quot;);</span>
+<span class="fc bfc" id="L19" title="All 4 branches covered.">        if (score &lt; MIN_SCORE || score &gt; MAX_SCORE) {</span>
+<span class="fc" id="L20">            throw new IllegalArgumentException(&quot;Invalid credit score. Score must be between 300 and 850.&quot;);</span>
         }
 
         // the amount must be a real number above 0 (isFinite stops NaN)
-<span class="fc bfc" id="L19" title="All 4 branches covered.">        if (!Double.isFinite(amount) || amount &lt;= 0) {</span>
-<span class="fc" id="L20">            throw new IllegalArgumentException(&quot;Amount must be greater than 0.&quot;);</span>
-        }
-
-        // only verified accounts are allowed
-<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (!account.getStatus().equals(&quot;Verified&quot;)) {</span>
-<span class="fc" id="L25">            return new CreditDecision(false, &quot;Transaction denied: Account is not Verified.&quot;);</span>
+<span class="fc bfc" id="L24" title="All 4 branches covered.">        if (!Double.isFinite(amount) || amount &lt;= 0) {</span>
+<span class="fc" id="L25">            throw new IllegalArgumentException(&quot;Amount must be greater than 0.&quot;);</span>
         }
 
         // a high amount needs a good score

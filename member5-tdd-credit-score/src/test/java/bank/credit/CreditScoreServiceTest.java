@@ -92,4 +92,15 @@ class CreditScoreServiceTest {
         assertFalse(decision.approved());
         assertEquals("Transaction denied: Account is not Verified.", decision.message());
     }
+
+    // ---------- Cycle 4: the account status is checked before the score ----------
+
+    @ParameterizedTest(name = "TC-09 {0} account with invalid score {1} is denied")
+    @CsvSource({"Suspended, 299", "Suspended, 851", "Closed, 299", "Closed, 851"})
+    void blockedAccountIsDeniedForAnyScore(String status, int score) {
+        account.setStatus(status);
+        CreditDecision decision = service.checkCredit(account, score, 100);
+        assertFalse(decision.approved());
+        assertEquals("Transaction denied: Account is not Verified.", decision.message());
+    }
 }

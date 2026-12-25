@@ -6,12 +6,15 @@ import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.WindowType;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -103,6 +106,11 @@ public class BankingUiTest {
     /** Finds a button (Verify, Suspend, Appeal, Close) in the row of one client. */
     private WebElement adminButton(String clientId, String button) {
         return driver.findElement(By.xpath("//tr[td='" + clientId + "']//button[text()='" + button + "']"));
+    }
+
+    /** Reads the background colour of a status label on the admin page. */
+    private String colourOfStatus(String status) {
+        return driver.findElement(By.xpath("//td/span[text()='" + status + "']")).getCssValue("background-color");
     }
 
     private String deposit(String amount) {
@@ -345,7 +353,7 @@ public class BankingUiTest {
         loginAsAdmin();
         adminButton("ACC-1002", "Verify").click();
         loginAsClient("ACC-1002");
-        assertEquals("Transfer successful.", transfer("987654321", "1000")); //check to make sure tranfer limit was wholly used and not a bug
+        assertEquals("Transfer successful.", transfer("987654321", "1000"));
         driver.navigate().refresh();
         assertTrue(transfer("987654321", "1000").startsWith("Transfer failed"));
     }
@@ -408,5 +416,73 @@ public class BankingUiTest {
     public void dashboardNeedsLogin() {
         openPage("banking_dashboard.html");
         assertFalse(driver.getCurrentUrl().contains("banking_dashboard.html"));
+    }
+
+    // ==================== EXTRA CHECKS ====================
+
+    @Test // UI-38
+    public void longPasswordIsRejected() {
+        login("ACC-1001", "abcd12345", "Client");
+        assertEquals("Password cannot exceed 8 characters.", textOf("passwordErr"));
+    }
+
+    @Test // UI-39
+    public void specialCharactersInPasswordAreRejected() {
+        login("ACC-1001", "ab-12", "Client");
+        assertEquals("Password must contain alphanumeric characters only.", textOf("passwordErr"));
+    }
+
+    @Test // UI-40
+    public void zeroDepositIsRejected() {
+        loginAsClient("ACC-1001");
+        assertTrue(deposit("0").startsWith("Amount must be at least 1 pound"));
+        assertEquals("$1,000.00", balance());
+    }
+
+    @Test // UI-41
+    public void negativeDepositIsRejected() {
+        loginAsClient("ACC-1001");
+        assertTrue(deposit("-50").startsWith("Amount must be at least 1 pound"));
+        assertEquals("$1,000.00", balance());
+    }
+
+    @Test // UI-42
+    public void adminActionIsWrittenInAuditLog() {
+        loginAsAdmin();
+        adminButton("ACC-1001", "Suspend").click();
+        assertTrue(textOf("auditLog").contains("ACC-1001 transitioned from Verified to Suspended (Suspend)."));
+    }
+
+    @Test // UI-43
+    public void eachStatusHasItsOwnColour() {
+        loginAsAdmin();
+        // A Set keeps only different values, so 4 colours means that all of them are different.
+        Set<String> colours = new HashSet<>();
+        colours.add(colourOfStatus("Verified"));
+        colours.add(colourOfStatus("Unverified"));
+        colours.add(colourOfStatus("Suspended"));
+        adminButton("ACC-1001", "Close").click();
+        colours.add(colourOfStatus("Closed"));
+        assertEquals(4, colours.size());
+    }
+
+    @Test // UI-44
+    public void suspendLocksAnOpenDashboard() {
+        // Tab 1: the client has the dashboard open.
+        loginAsClient("ACC-1001");
+        String clientTab = driver.getWindowHandle();
+        assertTrue(isEnabled("withdrawBtn"));
+
+        // Tab 2: the admin suspends the account.
+        driver.switchTo().newWindow(WindowType.TAB);
+        loginAsAdmin();
+        adminButton("ACC-1001", "Suspend").click();
+
+        // Back to tab 1: it changes by itself, without a reload.
+        driver.switchTo().window(clientTab);
+        new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(ExpectedConditions.textToBe(By.id("statusLabel"), "Suspended"));
+        assertFalse(isEnabled("withdrawBtn"));
+        assertFalse(isEnabled("transferBtn"));
     }
 }

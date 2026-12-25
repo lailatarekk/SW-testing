@@ -60,15 +60,20 @@ public class Account {
         return AccountStateMachine.isAllowed(state, action);
     }
 
+    /** NaN needs its own check, because every comparison with NaN is false. */
+    private static boolean isValidAmount(double amount) {
+        return Double.isFinite(amount) && amount > 0;
+    }
+
     public boolean deposit(double amount) {
-        if (!canPerform(Action.DEPOSIT) || amount <= 0) return false;
+        if (!canPerform(Action.DEPOSIT) || !isValidAmount(amount)) return false;
         balance += amount;
         statement.add(String.format("DEPOSIT  +%.2f  balance=%.2f", amount, balance));
         return true;
     }
 
     public boolean withdraw(double amount) {
-        if (!canPerform(Action.WITHDRAW) || amount <= 0) return false;
+        if (!canPerform(Action.WITHDRAW) || !isValidAmount(amount)) return false;
         if (amount > balance) return false;
         balance -= amount;
         statement.add(String.format("WITHDRAW -%.2f  balance=%.2f", amount, balance));
@@ -82,7 +87,7 @@ public class Account {
     public boolean transfer(Account target, double amount) {
         if (target == null || target == this) return false;
         if (!canPerform(Action.TRANSFER) || !target.canPerform(Action.DEPOSIT)) return false;
-        if (amount <= 0 || amount > balance) return false;
+        if (!isValidAmount(amount) || amount > balance) return false;
         balance -= amount;
         target.balance += amount;
         statement.add(String.format("TRANSFER -%.2f to %s  balance=%.2f", amount, target.accountNumber, balance));

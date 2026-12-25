@@ -34,6 +34,7 @@ public class AccountController {
 
     public String deposit(double amount) {
         if (!account.canPerform(Action.DEPOSIT)) return blocked(Action.DEPOSIT);
+        if (!Double.isFinite(amount)) return "Deposit failed: amount must be a valid number";
         if (amount <= 0) return "Deposit failed: amount must be positive";
         account.deposit(amount);
         return "Deposit successful";
@@ -41,6 +42,7 @@ public class AccountController {
 
     public String withdraw(double amount) {
         if (!account.canPerform(Action.WITHDRAW)) return blocked(Action.WITHDRAW);
+        if (!Double.isFinite(amount)) return "Withdrawal failed: amount must be a valid number";
         if (amount <= 0) return "Withdrawal failed: amount must be positive";
         if (amount > account.getBalance()) return "Withdrawal failed: insufficient balance";
         account.withdraw(amount);
@@ -50,9 +52,11 @@ public class AccountController {
     public String transfer(Account target, double amount) {
         if (!account.canPerform(Action.TRANSFER)) return blocked(Action.TRANSFER);
         if (target == null) return "Transfer failed: unknown target account";
+        if (target == account) return "Transfer failed: cannot transfer to the same account";
         if (!target.canPerform(Action.DEPOSIT)) {
             return "Transfer failed: target account is " + target.getStatus();
         }
+        if (!Double.isFinite(amount)) return "Transfer failed: amount must be a valid number";
         if (amount <= 0) return "Transfer failed: amount must be positive";
         if (amount > account.getBalance()) return "Transfer failed: insufficient balance";
         account.transfer(target, amount);

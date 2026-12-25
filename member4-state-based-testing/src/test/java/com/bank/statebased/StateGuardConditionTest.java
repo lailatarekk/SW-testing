@@ -90,6 +90,31 @@ class StateGuardConditionTest {
     }
 
     @Test
+    @DisplayName("SG12: controller refuses a transfer to the same account")
+    void transferToSameAccount() {
+        assertEquals("Transfer failed: cannot transfer to the same account", controller.transfer(account, 10));
+        assertEquals(1000.0, account.getBalance(), 0.001);
+    }
+
+    @ParameterizedTest(name = "{0}: amount {1} is not a valid number and is rejected everywhere")
+    @CsvSource({
+            "SG13, NaN",
+            "SG14, Infinity"
+    })
+    void amountMustBeAFiniteNumber(String id, double amount) {
+        Account target = new Account("987654321", "Jane Roe", 0.0, AccountState.VERIFIED);
+
+        assertFalse(account.deposit(amount), id);
+        assertFalse(account.withdraw(amount), id);
+        assertFalse(account.transfer(target, amount), id);
+        assertEquals("Deposit failed: amount must be a valid number", controller.deposit(amount), id);
+        assertEquals("Withdrawal failed: amount must be a valid number", controller.withdraw(amount), id);
+        assertEquals("Transfer failed: amount must be a valid number", controller.transfer(target, amount), id);
+        assertEquals(1000.0, account.getBalance(), 0.001, id);
+        assertEquals(0.0, target.getBalance(), 0.001, id);
+    }
+
+    @Test
     @DisplayName("SG11: an account cannot be created with a negative balance")
     void negativeInitialBalance() {
         assertThrows(IllegalArgumentException.class,

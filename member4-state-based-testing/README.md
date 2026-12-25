@@ -19,7 +19,7 @@ src/test/java/com/bank/statebased/
   StateDependentActionTest.java    SA01-SA16  every state x action cell
   StateScenarioTest.java           SC01-SC12  paths through the diagram
   AccountControllerStateTest.java  SC13-SC22  buttons and messages per state
-  StateGuardConditionTest.java     SG01-SG11  amount/target guards inside Verified
+  StateGuardConditionTest.java     SG01-SG14  amount/target guards inside Verified
   ProvidedAccountStateDefectTest.java D01-D06 defects reproduced in the handout code
   ResultLogger.java                prints [PASS]/[FAIL] per test
 ```

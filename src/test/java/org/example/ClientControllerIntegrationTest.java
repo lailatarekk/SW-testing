@@ -649,5 +649,29 @@ public class ClientControllerIntegrationTest {
         assertEquals(3000, richAccount.getBalance());
     }
 
+    //three extra tests for better coverage
+    @Test // IT-67
+    public void transferWithNullRecipientRejected() {
+        assertEquals("Please enter a recipient account number.", gui.clickTransfer(null, "100"));
+        assertEquals(1000, account.getBalance(), DELTA);
+    }
 
+    @Test // IT-68
+    public void depositAndWithdrawalRejectedWhenAccountNumberIsNull() {
+        gui.setAccountNumberField(null);
+        assertEquals("Please enter an account number.", gui.clickDeposit("100"));
+        assertEquals("Please enter an account number.", gui.clickWithdraw("100"));
+        assertEquals(1000, account.getBalance(), DELTA);
+    }
+
+    @Test // IT-69
+    public void fractionWithoutDecimalPointIsRejected() {
+        // Java reads "15e-1" as 1.5, so the text has no "." but the number is still not whole.
+        assertEquals("Amount must be a whole number.", gui.clickDeposit("15e-1"));
+        assertEquals("Amount must be a whole number.", gui.clickWithdraw("15e-1"));
+        assertEquals(1000, account.getBalance(), DELTA);
+    }
 }
+
+
+

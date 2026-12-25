@@ -1,0 +1,25 @@
+CODE COVERAGE REPORT (JaCoCo 0.8.12)
+
+Class                  Method                          Lines   Branches Complexity
+Account                <init>                       5/5=100%        n/a          1
+Account                deposit                      4/4=100%   4/4=100%          3
+Account                withdraw                     6/6=100%   8/8=100%          5
+Account                transfer                     9/9=100% 14/14=100%          8
+Account                updateStatus                 7/7=100% 11/11=100%          8
+Account                getBalance                   1/1=100%        n/a          1
+Account                getStatus                    1/1=100%        n/a          1
+Account                setStatus                    2/2=100%        n/a          1
+Account                getAccountNumber             1/1=100%        n/a          1
+AccountService         <init>                       2/2=100%        n/a          1
+AccountService         addAccount                   2/2=100%        n/a          1
+AccountService         findAccount                  5/5=100%   4/4=100%          3
+AccountService         processDeposit               3/3=100%   2/2=100%          2
+AccountService         processWithdrawal            3/3=100%   2/2=100%          2
+TransactionProcessor   <init>                       1/1=100%        n/a          1
+TransactionProcessor   validateTransactionMetrics   9/9=100% 12/12=100%          7
+ClientController       <init>                       4/4=100%        n/a          1
+ClientController       handleDeposit                4/4=100%   2/2=100%          2
+ClientController       handleWithdrawal             4/4=100%   2/2=100%          2
+ClientController       handleTransfer               8/8=100%   6/6=100%          4
+
+TOTAL  instructions 322/322=100% | lines 81/81=100% | branches 67/67=100% | methods 20/20=100%

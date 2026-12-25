@@ -1,0 +1,12 @@
+Tests found: 10 | passed: 0 | failed: 10
+
+FAILED   DEF-09: validateTransactionMetrics ignores 'balance' - amount 900 > balance 100 must be rejected   <-- expected: <false> but was: <true>
+FAILED   DEF-06: Suspended = withdrawals/transfers locked - validateTransactionMetrics must reject any amount   <-- expected: <false> but was: <true>
+FAILED   DEF-03: deposit on Unverified must fail (spec: no deposits in Unverified)   <-- expected: <false> but was: <true>
+FAILED   DEF-08: creditScore 851 must throw IllegalArgumentException   <-- Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+FAILED   DEF-10: deposit(NaN) must be rejected (balance becomes NaN)   <-- expected: <false> but was: <true>
+FAILED   DEF-04: withdraw on Unverified must fail (spec: no withdrawals in Unverified)   <-- expected: <false> but was: <true>
+FAILED   DEF-01: transfer error must read '($1,000.00)' (guidelines section 4) - code prints '($1000.0)'   <-- expected: <Transfer failed: Check status, balance, or transfer limit ($1,000.00)> but was: <Transfer failed: Check status, balance, or transfer limit ($1000.0)>
+FAILED   DEF-05: transfer FROM Unverified must fail   <-- expected: <false> but was: <true>
+FAILED   DEF-02: limit is $1,000 per DAY - second 600 transfer the same day must fail   <-- 1,200 sent in one day ==> expected: not equal but was: <Transfer successful>
+FAILED   DEF-07: creditScore 299 must throw IllegalArgumentException   <-- Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.

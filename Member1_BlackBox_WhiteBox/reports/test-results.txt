@@ -1,0 +1,116 @@
+Tests found: 114 | passed: 114 | failed: 0
+
+SUCCESSFUL BB-C10: transfer ACC-1001 -> ACC-3003, amount 100 -> fails
+SUCCESSFUL BB-C11: transfer ACC-2002 -> ACC-1001, amount 100 -> fails
+SUCCESSFUL BB-C12: transfer ACC-1001 -> ACC-2002, amount 1000.01 -> fails
+SUCCESSFUL BB-C09: transfer 300 between Verified accounts -> success, both balances updated
+SUCCESSFUL BB-C05: withdraw 200 from ACC-1001 -> success=true
+SUCCESSFUL BB-C06: withdraw 1001 from ACC-1001 -> success=false
+SUCCESSFUL BB-C07: withdraw 10 from ACC-2002 -> success=false
+SUCCESSFUL BB-C08: withdraw 10 from ACC-9999 -> success=false
+SUCCESSFUL BB-C01: deposit 200 into ACC-1001 -> "Deposit successful"
+SUCCESSFUL BB-C02: deposit -5 into ACC-1001 -> "Deposit failed: Invalid amount or account closed"
+SUCCESSFUL BB-C03: deposit 200 into ACC-3003 -> "Deposit failed: Invalid amount or account closed"
+SUCCESSFUL BB-C04: deposit 200 into ACC-9999 -> "Deposit failed: Invalid amount or account closed"
+SUCCESSFUL BB-C13: transfer ACC-9999 -> ACC-1001 -> Account not found
+SUCCESSFUL BB-C14: transfer ACC-1001 -> ACC-9999 -> Account not found
+SUCCESSFUL BB-S01: deposit -> withdraw -> transfer sequence keeps balances consistent
+SUCCESSFUL BB-T12: sender Verified, receiver Verified -> true
+SUCCESSFUL BB-T13: sender Suspended, receiver Verified -> false
+SUCCESSFUL BB-T14: sender Closed, receiver Verified -> false
+SUCCESSFUL BB-T15: sender Verified, receiver Closed -> false
+SUCCESSFUL BB-T16: sender Verified, receiver Suspended -> true
+SUCCESSFUL BB-T17: transfer to null target -> false, balance unchanged
+SUCCESSFUL BB-T09: balance 300, transfer(299.99) -> true
+SUCCESSFUL BB-T10: balance 300, transfer(300.00) -> true
+SUCCESSFUL BB-T11: balance 300, transfer(300.01) -> false
+SUCCESSFUL BB-T01: transfer(-0.01) -> false
+SUCCESSFUL BB-T02: transfer(0.00) -> false
+SUCCESSFUL BB-T03: transfer(0.01) -> true
+SUCCESSFUL BB-T04: transfer(500) -> true
+SUCCESSFUL BB-T05: transfer(999.99) -> true
+SUCCESSFUL BB-T06: transfer(1000.00) -> true
+SUCCESSFUL BB-T07: transfer(1000.01) -> false
+SUCCESSFUL BB-T08: transfer(5000) -> false
+SUCCESSFUL BB-W07: balance 500, withdraw(-0.01) -> false
+SUCCESSFUL BB-W08: balance 500, withdraw(0.01) -> true
+SUCCESSFUL BB-W09: balance 500, withdraw(499.99) -> true
+SUCCESSFUL BB-W10: balance 500, withdraw(500.00) -> true
+SUCCESSFUL BB-W11: balance 500, withdraw(500.01) -> false
+SUCCESSFUL BB-W12: empty account - withdraw(0.01) is an overdraft
+SUCCESSFUL BB-W01: withdraw(50) on Verified (balance 1000) -> true
+SUCCESSFUL BB-W02: withdraw(500) on Verified (balance 100) -> false
+SUCCESSFUL BB-W03: withdraw(50) on Suspended (balance 1000) -> false
+SUCCESSFUL BB-W04: withdraw(50) on Closed (balance 1000) -> false
+SUCCESSFUL BB-W05: withdraw(-50) on Verified (balance 1000) -> false
+SUCCESSFUL BB-W06: withdraw(0) on Verified (balance 1000) -> false
+SUCCESSFUL BB-D06: deposit(-0.01) -> false
+SUCCESSFUL BB-D07: deposit(0.00) -> false
+SUCCESSFUL BB-D08: deposit(0.01) -> true
+SUCCESSFUL BB-D09: deposit(1000000) -> true
+SUCCESSFUL BB-D01: deposit(200) on Verified -> true, balance 1200
+SUCCESSFUL BB-D02: deposit(-100) on Verified -> false, balance 1000
+SUCCESSFUL BB-D03: deposit(0) on Verified -> false, balance 1000
+SUCCESSFUL BB-D04: deposit(200) on Closed -> false, balance 1000
+SUCCESSFUL BB-D05: deposit(200) on Suspended -> true, balance 1200
+SUCCESSFUL WB-P0 | implicit default constructor (class only has a static method)
+SUCCESSFUL WB-P1 | V1=T -> false
+SUCCESSFUL WB-P2 | V1=F, V2=T -> false
+SUCCESSFUL WB-P3 | V2=F, V3=T (Suspended && >100) -> false
+SUCCESSFUL WB-P4 | V3=F (short-circuit: not Suspended), V4=T -> false
+SUCCESSFUL WB-P5 | V3=F, V4=F (short-circuit: score>=600) -> true
+SUCCESSFUL WB-P6 | V3=F via Suspended && amount<=100 -> continues
+SUCCESSFUL WB-P7 | V4=F via score<600 && amount<=500 -> true
+SUCCESSFUL WB-P8 | V3 boundary: Suspended, 99.99 -> V3=F
+SUCCESSFUL WB-P9 | V3 boundary: Suspended, 100.00 -> V3=F
+SUCCESSFUL WB-P10 | V3 boundary: Suspended, 100.01 -> V3=T
+SUCCESSFUL WB-A1 | getters / setStatus
+SUCCESSFUL WB-D1 | D1=T via Closed (short-circuit)
+SUCCESSFUL WB-D2 | D1=T via amount<=0
+SUCCESSFUL WB-D3 | D1=F -> balance += amount
+SUCCESSFUL WB-T1 | T1=T via Closed
+SUCCESSFUL WB-T2 | T1=T via Suspended
+SUCCESSFUL WB-T3 | T1=F, T2=T via amount<=0
+SUCCESSFUL WB-T4 | T2=T via amount>limit
+SUCCESSFUL WB-T5 | T2=T via amount>balance
+SUCCESSFUL WB-T6 | T2=F, T3=T via target==null
+SUCCESSFUL WB-T7 | T3=T via target Closed
+SUCCESSFUL WB-T8 | T1=F, T2=F, T3=F -> money moves
+SUCCESSFUL WB-U1 | case Verify, if=T: Unverified -> Verified
+SUCCESSFUL WB-U2 | case Verify, if=F: Verified stays Verified
+SUCCESSFUL WB-U3 | case Violation, if=T: Verified -> Suspended
+SUCCESSFUL WB-U4 | case Violation, if=F: Closed stays Closed
+SUCCESSFUL WB-U5 | case AdminAction: Verified -> Closed
+SUCCESSFUL WB-U6 | case Appeal, if=T: Suspended -> Verified
+SUCCESSFUL WB-U7 | case Appeal, if=F: Closed cannot appeal
+SUCCESSFUL WB-U8 | default: unknown trigger changes nothing
+SUCCESSFUL WB-W1 | W1=T via Closed
+SUCCESSFUL WB-W2 | W1=T via Suspended (suspended account check)
+SUCCESSFUL WB-W3 | W1=T via amount<=0 (negative amount handling)
+SUCCESSFUL WB-W4 | W1=F, W2=T (overdraft condition)
+SUCCESSFUL WB-W5 | W1=F, W2=F -> balance -= amount
+SUCCESSFUL BB-V01: status Verified, amount 50 -> true
+SUCCESSFUL BB-V02: status Closed, amount 50 -> false
+SUCCESSFUL BB-V03: status Suspended, amount 150 -> false
+SUCCESSFUL BB-V10: score 599, amount 500.00 -> true
+SUCCESSFUL BB-V11: score 599, amount 500.01 -> false
+SUCCESSFUL BB-V12: score 600, amount 500.01 -> true
+SUCCESSFUL BB-V13: score 601, amount 500.01 -> true
+SUCCESSFUL BB-V14: score 600, amount 1000 -> true
+SUCCESSFUL BB-V15: score 300, amount 500.00 -> true
+SUCCESSFUL BB-V16: score 300, amount 500.01 -> false
+SUCCESSFUL BB-V17: score 850, amount 1000 -> true
+SUCCESSFUL BB-V07: score 301, amount 500.01 -> false
+SUCCESSFUL BB-V08: score 849, amount 500.01 -> true
+SUCCESSFUL BB-V09: score 850, amount 500.01 -> true
+SUCCESSFUL BB-V04: amount -0.01 -> false
+SUCCESSFUL BB-V05: amount 0.00 -> false
+SUCCESSFUL BB-V06: amount 0.01 -> true
+SUCCESSFUL WB-F0 | loop x0 (empty list) -> return null
+SUCCESSFUL WB-F2 | loop x1, if=F -> return null
+SUCCESSFUL WB-S2 | processWithdrawal: acc==null branch and found branch
+SUCCESSFUL WB-F4 | loop x many, not found -> null
+SUCCESSFUL WB-F3 | loop x many (3), found on the last
+SUCCESSFUL WB-F1 | loop x1, if=T -> found on first
+SUCCESSFUL WB-C1 | handleTransfer: source==null (short-circuit) / target==null / both found
+SUCCESSFUL WB-S1 | processDeposit: acc==null branch and found branch

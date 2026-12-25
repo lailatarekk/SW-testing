@@ -60,7 +60,7 @@ public class Account {
         return AccountStateMachine.isAllowed(state, action);
     }
 
-    /** NaN needs its own check, because every comparison with NaN is false. */
+    /** Refuses zero, negative and NaN amounts (NaN > 0 is false). isFinite also refuses Infinity. */
     private static boolean isValidAmount(double amount) {
         return Double.isFinite(amount) && amount > 0;
     }

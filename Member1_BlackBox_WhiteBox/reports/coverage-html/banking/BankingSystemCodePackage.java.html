@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankingSystemCodePackage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Banking System - Member 1</a> &gt; <a href="index.source.html" class="el_package">banking</a> &gt; <span class="el_source">BankingSystemCodePackage.java</span></div><h1>BankingSystemCodePackage.java</h1><pre class="source lang-java linenums">/**
+ * Complete Java source code package for the Software Testing Term Project (CSE341, CSE338, CSE225).
+ * Designed for students to perform black-box, white-box, mutation, state-based, and integration testing.
+ */
+
+package banking;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Represents a Bank Account with balance, status, and transaction capabilities.
+ */
+class Account {
+    private String accountNumber;
+    private double balance;
+    private String status; // &quot;Verified&quot;, &quot;Suspended&quot;, &quot;Closed&quot;
+
+<span class="fc" id="L19">    public Account(String accountNumber, double initialBalance, String initialStatus) {</span>
+<span class="fc" id="L20">        this.accountNumber = accountNumber;</span>
+<span class="fc" id="L21">        this.balance = initialBalance;</span>
+<span class="fc" id="L22">        this.status = initialStatus;</span>
+<span class="fc" id="L23">    }</span>
+
+    public boolean deposit(double amount) {
+<span class="fc bfc" id="L26" title="All 4 branches covered.">        if (status.equals(&quot;Closed&quot;) || amount &lt;= 0) {</span>
+<span class="fc" id="L27">            return false;</span>
+        }
+<span class="fc" id="L29">        balance += amount;</span>
+<span class="fc" id="L30">        return true;</span>
+    }
+
+    public boolean withdraw(double amount) {
+<span class="fc bfc" id="L34" title="All 6 branches covered.">        if (status.equals(&quot;Closed&quot;) || status.equals(&quot;Suspended&quot;) || amount &lt;= 0) {</span>
+<span class="fc" id="L35">            return false;</span>
+        }
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (amount &gt; balance) {</span>
+<span class="fc" id="L38">            return false;</span>
+        }
+<span class="fc" id="L40">        balance -= amount;</span>
+<span class="fc" id="L41">        return true;</span>
+    }
+
+    public boolean transfer(Account targetAccount, double amount, double transferLimit) {
+<span class="fc bfc" id="L45" title="All 4 branches covered.">        if (status.equals(&quot;Closed&quot;) || status.equals(&quot;Suspended&quot;)) {</span>
+<span class="fc" id="L46">            return false;</span>
+        }
+<span class="fc bfc" id="L48" title="All 6 branches covered.">        if (amount &lt;= 0 || amount &gt; transferLimit || amount &gt; balance) {</span>
+<span class="fc" id="L49">            return false;</span>
+        }
+<span class="fc bfc" id="L51" title="All 4 branches covered.">        if (targetAccount == null || targetAccount.getStatus().equals(&quot;Closed&quot;)) {</span>
+<span class="fc" id="L52">            return false;</span>
+        }
+        
+<span class="fc" id="L55">        this.balance -= amount;</span>
+<span class="fc" id="L56">        targetAccount.deposit(amount);</span>
+<span class="fc" id="L57">        return true;</span>
+    }
+
+    public void updateStatus(String trigger) {
+<span class="fc bfc" id="L61" title="All 5 branches covered.">        switch (trigger) {</span>
+            case &quot;Verify&quot;:
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                if (this.status.equals(&quot;Unverified&quot;)) this.status = &quot;Verified&quot;;</span>
+                break;
+            case &quot;Violation&quot;:
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                if (this.status.equals(&quot;Verified&quot;)) this.status = &quot;Suspended&quot;;</span>
+                break;
+            case &quot;AdminAction&quot;:
+<span class="fc" id="L69">                this.status = &quot;Closed&quot;;</span>
+<span class="fc" id="L70">                break;</span>
+            case &quot;Appeal&quot;:
+<span class="fc bfc" id="L72" title="All 2 branches covered.">                if (this.status.equals(&quot;Suspended&quot;)) this.status = &quot;Verified&quot;;</span>
+                break;
+            default:
+                // No change for invalid triggers
+                break;
+        }
+<span class="fc" id="L78">    }</span>
+
+    public double getBalance() {
+<span class="fc" id="L81">        return balance;</span>
+    }
+
+    public String getStatus() {
+<span class="fc" id="L85">        return status;</span>
+    }
+
+    public void setStatus(String status) {
+<span class="fc" id="L89">        this.status = status;</span>
+<span class="fc" id="L90">    }</span>
+
+    public String getAccountNumber() {
+<span class="fc" id="L93">        return accountNumber;</span>
+    }
+}
+
+/**
+ * Service layer handling account business rules and validations.
+ */
+<span class="fc" id="L100">class AccountService {</span>
+<span class="fc" id="L101">    private List&lt;Account&gt; accounts = new ArrayList&lt;&gt;();</span>
+
+    public void addAccount(Account account) {
+<span class="fc" id="L104">        accounts.add(account);</span>
+<span class="fc" id="L105">    }</span>
+
+    public Account findAccount(String accountNumber) {
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        for (Account acc : accounts) {</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (acc.getAccountNumber().equals(accountNumber)) {</span>
+<span class="fc" id="L110">                return acc;</span>
+            }
+<span class="fc" id="L112">        }</span>
+<span class="fc" id="L113">        return null;</span>
+    }
+
+    public boolean processDeposit(String accountNumber, double amount) {
+<span class="fc" id="L117">        Account acc = findAccount(accountNumber);</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (acc == null) return false;</span>
+<span class="fc" id="L119">        return acc.deposit(amount);</span>
+    }
+
+    public boolean processWithdrawal(String accountNumber, double amount) {
+<span class="fc" id="L123">        Account acc = findAccount(accountNumber);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (acc == null) return false;</span>
+<span class="fc" id="L125">        return acc.withdraw(amount);</span>
+    }
+}
+
+/**
+ * Controller class coordinating user actions (GUI requests) with services.
+ */
+class ClientController {
+    private AccountService accountService;
+<span class="fc" id="L134">    private double dailyTransferLimit = 1000.0; // Defined limit rule</span>
+
+<span class="fc" id="L136">    public ClientController(AccountService accountService) {</span>
+<span class="fc" id="L137">        this.accountService = accountService;</span>
+<span class="fc" id="L138">    }</span>
+
+    public String handleDeposit(String accountNumber, double amount) {
+<span class="fc" id="L141">        boolean success = accountService.processDeposit(accountNumber, amount);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (success) {</span>
+<span class="fc" id="L143">            return &quot;Deposit successful&quot;;</span>
+        } else {
+<span class="fc" id="L145">            return &quot;Deposit failed: Invalid amount or account closed&quot;;</span>
+        }
+    }
+
+    public String handleWithdrawal(String accountNumber, double amount) {
+<span class="fc" id="L150">        boolean success = accountService.processWithdrawal(accountNumber, amount);</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (success) {</span>
+<span class="fc" id="L152">            return &quot;Withdrawal successful&quot;;</span>
+        } else {
+<span class="fc" id="L154">            return &quot;Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount&quot;;</span>
+        }
+    }
+
+    public String handleTransfer(String sourceAccNo, String targetAccNo, double amount) {
+<span class="fc" id="L159">        Account source = accountService.findAccount(sourceAccNo);</span>
+<span class="fc" id="L160">        Account target = accountService.findAccount(targetAccNo);</span>
+        
+<span class="fc bfc" id="L162" title="All 4 branches covered.">        if (source == null || target == null) {</span>
+<span class="fc" id="L163">            return &quot;Transfer failed: Account not found&quot;;</span>
+        }
+        
+<span class="fc" id="L166">        boolean success = source.transfer(target, amount, dailyTransferLimit);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (success) {</span>
+<span class="fc" id="L168">            return &quot;Transfer successful&quot;;</span>
+        } else {
+<span class="fc" id="L170">            return &quot;Transfer failed: Check status, balance, or transfer limit ($&quot; + dailyTransferLimit + &quot;)&quot;;</span>
+        }
+    }
+}
+
+/**
+ * Component for transaction verification and metrics logging (White-box testing target).
+ */
+<span class="fc" id="L178">class TransactionProcessor {</span>
+    public static boolean validateTransactionMetrics(double amount, double balance, String status, int creditScore) {
+        // Complex decision path for white-box testing and control flow graphs
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (status.equals(&quot;Closed&quot;)) {</span>
+<span class="fc" id="L182">            return false;</span>
+        }
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (amount &lt;= 0) {</span>
+<span class="fc" id="L185">            return false;</span>
+        }
+<span class="fc bfc" id="L187" title="All 4 branches covered.">        if (status.equals(&quot;Suspended&quot;) &amp;&amp; amount &gt; 100.0) {</span>
+<span class="fc" id="L188">            return false;</span>
+        }
+<span class="fc bfc" id="L190" title="All 4 branches covered.">        if (creditScore &lt; 600 &amp;&amp; amount &gt; 500.0) {</span>
+<span class="fc" id="L191">            return false;</span>
+        }
+<span class="fc" id="L193">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="https://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12</span></div></body></html>

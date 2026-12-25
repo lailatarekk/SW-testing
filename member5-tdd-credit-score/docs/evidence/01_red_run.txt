@@ -1,0 +1,251 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< edu.asu.swtesting:tdd-credit-score >-----------------
+[INFO] Building Section E - TDD: Client Credit Score Check 1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ tdd-credit-score ---
+[INFO] Deleting C:\Users\Dell\OneDrive - Faculty of Engineering Ain Shams University\ASU_\5. FALL 26\SW Testing\Project\member5-tdd-credit-score\target
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (default) @ tdd-credit-score ---
+[INFO] argLine set to "-javaagent:C:\\Users\\Dell\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.13\\org.jacoco.agent-0.8.13-runtime.jar=destfile=C:\\Users\\Dell\\OneDrive - Faculty of Engineering Ain Shams University\\ASU_\\5. FALL 26\\SW Testing\\Project\\member5-tdd-credit-score\\target\\jacoco.exec"
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ tdd-credit-score ---
+[INFO] skip non existing resourceDirectory C:\Users\Dell\OneDrive - Faculty of Engineering Ain Shams University\ASU_\5. FALL 26\SW Testing\Project\member5-tdd-credit-score\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ tdd-credit-score ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 3 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ tdd-credit-score ---
+[INFO] skip non existing resourceDirectory C:\Users\Dell\OneDrive - Faculty of Engineering Ain Shams University\ASU_\5. FALL 26\SW Testing\Project\member5-tdd-credit-score\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ tdd-credit-score ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ tdd-credit-score ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running bank.credit.CreditScoreServiceTest
+[ERROR] Tests run: 31, Failures: 12, Errors: 19, Skipped: 0, Time elapsed: 0.335 s <<< FAILURE! -- in bank.credit.CreditScoreServiceTest
+[ERROR] bank.credit.CreditScoreServiceTest.creditCheckDoesNotChangeTheAccount -- Time elapsed: 0.036 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.creditCheckDoesNotChangeTheAccount(CreditScoreServiceTest.java:72)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidScoreThrowsForSmallAmount(int)[1] -- Time elapsed: 0.030 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrowsForSmallAmount(CreditScoreServiceTest.java:40)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidScoreThrowsForSmallAmount$1(CreditScoreServiceTest.java:40)
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrowsForSmallAmount(CreditScoreServiceTest.java:40)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidScoreThrowsForSmallAmount(int)[2] -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrowsForSmallAmount(CreditScoreServiceTest.java:40)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidScoreThrowsForSmallAmount$1(CreditScoreServiceTest.java:40)
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrowsForSmallAmount(CreditScoreServiceTest.java:40)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(int, double)[1] -- Time elapsed: 0.024 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(CreditScoreServiceTest.java:56)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(int, double)[2] -- Time elapsed: 0.003 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(CreditScoreServiceTest.java:56)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(int, double)[3] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(CreditScoreServiceTest.java:56)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(int, double)[4] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(CreditScoreServiceTest.java:56)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(int, double)[5] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsApprovedForGoodScore(CreditScoreServiceTest.java:56)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidScoreThrows(int)[1] -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidScoreThrows$0(CreditScoreServiceTest.java:33)
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidScoreThrows(int)[2] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidScoreThrows$0(CreditScoreServiceTest.java:33)
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidScoreThrows(int)[3] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidScoreThrows$0(CreditScoreServiceTest.java:33)
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidScoreThrows(int)[4] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidScoreThrows$0(CreditScoreServiceTest.java:33)
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidScoreThrows(int)[5] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidScoreThrows$0(CreditScoreServiceTest.java:33)
+	at bank.credit.CreditScoreServiceTest.invalidScoreThrows(CreditScoreServiceTest.java:32)
+
+[ERROR] bank.credit.CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied(String)[1] -- Time elapsed: 0.003 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied(CreditScoreServiceTest.java:91)
+
+[ERROR] bank.credit.CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied(String)[2] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied(CreditScoreServiceTest.java:91)
+
+[ERROR] bank.credit.CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied(String)[3] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied(CreditScoreServiceTest.java:91)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsDeniedForLowScore(int, double)[1] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsDeniedForLowScore(CreditScoreServiceTest.java:64)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsDeniedForLowScore(int, double)[2] -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsDeniedForLowScore(CreditScoreServiceTest.java:64)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsDeniedForLowScore(int, double)[3] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsDeniedForLowScore(CreditScoreServiceTest.java:64)
+
+[ERROR] bank.credit.CreditScoreServiceTest.bigAmountIsDeniedForLowScore(int, double)[4] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.bigAmountIsDeniedForLowScore(CreditScoreServiceTest.java:64)
+
+[ERROR] bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(int, double)[1] -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(CreditScoreServiceTest.java:48)
+
+[ERROR] bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(int, double)[2] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(CreditScoreServiceTest.java:48)
+
+[ERROR] bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(int, double)[3] -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(CreditScoreServiceTest.java:48)
+
+[ERROR] bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(int, double)[4] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(CreditScoreServiceTest.java:48)
+
+[ERROR] bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(int, double)[5] -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(CreditScoreServiceTest.java:48)
+
+[ERROR] bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(int, double)[6] -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore(CreditScoreServiceTest.java:48)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidAmountThrows(double)[1] -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidAmountThrows$2(CreditScoreServiceTest.java:83)
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidAmountThrows(double)[2] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidAmountThrows$2(CreditScoreServiceTest.java:83)
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidAmountThrows(double)[3] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidAmountThrows$2(CreditScoreServiceTest.java:83)
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidAmountThrows(double)[4] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidAmountThrows$2(CreditScoreServiceTest.java:83)
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+
+[ERROR] bank.credit.CreditScoreServiceTest.invalidAmountThrows(double)[5] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+Caused by: java.lang.UnsupportedOperationException: not done yet
+	at bank.credit.CreditScoreServiceTest.lambda$invalidAmountThrows$2(CreditScoreServiceTest.java:83)
+	at bank.credit.CreditScoreServiceTest.invalidAmountThrows(CreditScoreServiceTest.java:82)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   CreditScoreServiceTest.invalidAmountThrows:82 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidAmountThrows:82 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidAmountThrows:82 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidAmountThrows:82 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidAmountThrows:82 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidScoreThrows:32 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidScoreThrows:32 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidScoreThrows:32 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidScoreThrows:32 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidScoreThrows:32 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidScoreThrowsForSmallAmount:40 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CreditScoreServiceTest.invalidScoreThrowsForSmallAmount:40 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.UnsupportedOperationException>
+[ERROR] Errors: 
+[ERROR]   CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied:91 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied:91 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.accountThatIsNotVerifiedIsDenied:91 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsApprovedForGoodScore:56 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsApprovedForGoodScore:56 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsApprovedForGoodScore:56 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsApprovedForGoodScore:56 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsApprovedForGoodScore:56 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsDeniedForLowScore:64 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsDeniedForLowScore:64 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsDeniedForLowScore:64 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.bigAmountIsDeniedForLowScore:64 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.creditCheckDoesNotChangeTheAccount:72 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore:48 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore:48 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore:48 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore:48 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore:48 » UnsupportedOperation not done yet
+[ERROR]   CreditScoreServiceTest.smallAmountIsApprovedForAnyValidScore:48 » UnsupportedOperation not done yet
+[INFO] 
+[ERROR] Tests run: 31, Failures: 12, Errors: 19, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.728 s
+[INFO] Finished at: 2026-12-25T14:54:27+02:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.2:test (default-test) on project tdd-credit-score: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\Dell\OneDrive - Faculty of Engineering Ain Shams University\ASU_\5. FALL 26\SW Testing\Project\member5-tdd-credit-score\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

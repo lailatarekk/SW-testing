@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Account.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Section E - TDD: Client Credit Score Check</a> &gt; <a href="index.source.html" class="el_package">bank.account</a> &gt; <span class="el_source">Account.java</span></div><h1>Account.java</h1><pre class="source lang-java linenums">package bank.account;
+
+// same rules as the Account class in the team project
+public class Account {
+    private double balance;
+    private String status; // &quot;Unverified&quot;, &quot;Verified&quot;, &quot;Suspended&quot;, &quot;Closed&quot;
+
+<span class="fc" id="L8">    public Account(double initialBalance, String initialStatus) {</span>
+<span class="fc" id="L9">        this.balance = initialBalance;</span>
+<span class="fc" id="L10">        this.status = initialStatus;</span>
+<span class="fc" id="L11">    }</span>
+
+    public boolean deposit(double amount) {
+<span class="nc bnc" id="L14" title="All 6 branches missed.">        if (status.equals(&quot;Closed&quot;) || status.equals(&quot;Unverified&quot;) || amount &lt;= 0) {</span>
+<span class="nc" id="L15">            return false;</span>
+        }
+<span class="nc" id="L17">        balance += amount;</span>
+<span class="nc" id="L18">        return true;</span>
+    }
+
+    public boolean withdraw(double amount) {
+<span class="nc bnc" id="L22" title="All 6 branches missed.">        if (status.equals(&quot;Closed&quot;) || status.equals(&quot;Suspended&quot;) || status.equals(&quot;Unverified&quot;)) {</span>
+<span class="nc" id="L23">            return false;</span>
+        }
+<span class="nc bnc" id="L25" title="All 4 branches missed.">        if (amount &lt;= 0 || amount &gt; balance) {</span>
+<span class="nc" id="L26">            return false;</span>
+        }
+<span class="nc" id="L28">        balance -= amount;</span>
+<span class="nc" id="L29">        return true;</span>
+    }
+
+    public double getBalance() {
+<span class="fc" id="L33">        return balance;</span>
+    }
+
+    public String getStatus() {
+<span class="fc" id="L37">        return status;</span>
+    }
+
+    public void setStatus(String status) {
+<span class="fc" id="L41">        this.status = status;</span>
+<span class="fc" id="L42">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

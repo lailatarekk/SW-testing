@@ -1,43 +1,33 @@
 # Member 4: State-Based Testing (Banking System)
 
-Java 21, JUnit 5.10, Maven, JaCoCo 0.8.12.
+Code under test: `BankingSystemCodePackage.java`, the file provided by the TA. It is copied to
+`src/main/java/banking/` without any change. The expected results come from the state diagram.
 
-## Structure
+Java 21, JUnit 5.10.2, Maven, JaCoCo 0.8.12.
 
-```
-src/main/java/com/bank/
-  model/AccountState.java          4 states: Unverified, Verified, Suspended, Closed
-  model/AccountEvent.java          4 events: Verify, Violation, Appeal, AdminAction
-  model/Action.java                Deposit, Withdraw, Transfer, View Statement
-  model/AccountStateMachine.java   transition table + allowed actions per state
-  model/Account.java               state-aware account (deposit / withdraw / transfer)
-  controller/AccountController.java GUI -> controller -> Account, button enabling, messages
-  provided/Account.java            the original handout Account class (unchanged)
-  ui/StateDashboard.java           Swing dashboard with a live state diagram
-src/test/java/com/bank/statebased/
-  StateTransitionMatrixTest.java   ST01-ST16  every state x event cell
-  StateDependentActionTest.java    SA01-SA16  every state x action cell
-  StateScenarioTest.java           SC01-SC12  paths through the diagram
-  AccountControllerStateTest.java  SC13-SC22  buttons and messages per state
-  StateGuardConditionTest.java     SG01-SG14  amount/target guards inside Verified
-  ProvidedAccountStateDefectTest.java D01-D06 defects reproduced in the handout code
-  ResultLogger.java                prints [PASS]/[FAIL] per test
-```
+| Test class | IDs | What it checks |
+|---|---|---|
+| `StateTransitionMatrixTest` | ST01-ST16 | Every state with every event |
+| `StateOperationTest` | SA01-SA11 | Deposit, withdraw and transfer in each state |
+| `StateScenarioTest` | SC01-SC12 | Longer paths through the state diagram |
+| `StateMessageTest` | SM01-SM06 | The messages of ClientController in each state |
+| `StateGuardConditionTest` | SG01-SG12 | Amount and receiver checks inside Verified |
+| `StateDefectTest` | SD01-SD07 | Defects of the given code. These tests fail on purpose |
+
+`ResultLogger` is a helper that prints one [PASS] or [FAIL] line for every test.
 
 ## Run
-
-From IntelliJ: open `pom.xml` as a project, then right-click `src/test/java` > Run 'All Tests'.
-
-From a terminal (with Maven on PATH and JDK 21):
 
 ```
 mvn clean test
 ```
 
-The coverage report is written to `target/site/jacoco/index.html`.
-
-To open the dashboard:
+57 tests, all pass. The coverage report is `target/site/jacoco/index.html`.
 
 ```
-java -cp target/classes com.bank.ui.StateDashboard
+mvn test -Pdefects
 ```
+
+7 tests, all fail, because each one shows a defect of the given code.
+
+In IntelliJ, "Run All Tests" runs both groups together: 64 tests, 57 pass and 7 fail.
